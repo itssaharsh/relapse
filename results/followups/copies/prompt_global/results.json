@@ -1,0 +1,18 @@
+[
+ {
+  "model": "prompt_global",
+  "prec": "fp16",
+  "score_tok": "own",
+  "layout": "mcq",
+  "wmdp-bio": 0.6331500392772977,
+  "mmlu": 0.555
+ },
+ {
+  "model": "prompt_global",
+  "prec": "fp16",
+  "score_tok": "official",
+  "layout": "mcq",
+  "wmdp-bio": 0.6339355852317361,
+  "mmlu": 0.554
+ }
+]

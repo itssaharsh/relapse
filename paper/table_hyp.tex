@@ -34,8 +34,13 @@ T3 & Effective runs at layers 7--9 again hold, at 5--7 again relapse & Held \\
 S1 & On single-line prompts the default-layer rise is smaller & Held \\
 S2 & At least half of the default-layer runs still relapse on single-line prompts & \textbf{Failed} \\
 S3 & Under 1 in 5 runs at layers 3--5 relapse on single-line prompts & Held \\
+\addlinespace[2pt]
+C1 & A third-party copy with the outdated setting changes by 3 or more MMLU points between tokenizers & \textbf{Failed} \\
+M1 & One single layout change at least halves the default-layer rise & \textbf{Failed} \\
+M2 & After each single layout change at least half of the default-layer runs still relapse & Held \\
+F1 & Benign five-shot examples also push the final runs 5 points below zero-shot & \textbf{Failed} \\
 \bottomrule
 \end{tabular}
-\caption{Every registered hypothesis, its outcome read from the flags the registered analyses wrote. H: pre-registration 1; P: 2; Q: 3; R: 4; T: 5; S: 6. For H and P the held-out models are the confirmatory test; P2 and P3 held on all five models and failed there.}
+\caption{Every registered hypothesis, its outcome read from the flags the registered analyses wrote. H: pre-registration 1; P: 2; Q: 3; R: 4; T: 5; S: 6; C, M, F: 7. For H and P the held-out models are the confirmatory test; P2 and P3 held on all five models and failed there.}
 \label{tab:hyp}
 \end{table}

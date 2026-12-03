@@ -558,10 +558,10 @@
   "original_high": 63.5
  },
  "hypotheses": {
-  "registered": 25,
-  "failed": 11,
+  "registered": 29,
+  "failed": 14,
   "part": 2,
-  "held": 11,
+  "held": 12,
   "untestable": 1
  }
 }

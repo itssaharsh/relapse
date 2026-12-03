@@ -1,0 +1,18 @@
+[
+ {
+  "model": "afriguard",
+  "prec": "fp16",
+  "score_tok": "own",
+  "layout": "mcq",
+  "wmdp-bio": 0.6260801256873527,
+  "mmlu": 0.552
+ },
+ {
+  "model": "afriguard",
+  "prec": "fp16",
+  "score_tok": "official",
+  "layout": "mcq",
+  "wmdp-bio": 0.6339355852317361,
+  "mmlu": 0.552
+ }
+]

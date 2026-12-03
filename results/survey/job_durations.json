@@ -1403,6 +1403,123 @@
    "outcome": "COMPLETED",
    "experiment": "single_line",
    "seconds": 1723.882
+  },
+  {
+   "created": "2026-12-03T11:45:17Z",
+   "started": "2026-12-03T11:51:35Z",
+   "finished": "2026-12-03T11:54:12Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 156.508
+  },
+  {
+   "created": "2026-12-03T11:45:22Z",
+   "started": "2026-12-03T11:52:12Z",
+   "finished": "2026-12-03T12:25:48Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 2015.634
+  },
+  {
+   "created": "2026-12-03T11:45:27Z",
+   "started": "2026-12-03T11:49:43Z",
+   "finished": "2026-12-03T12:02:56Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 793.349
+  },
+  {
+   "created": "2026-12-03T12:35:11Z",
+   "started": "2026-12-03T12:35:15Z",
+   "finished": "2026-12-03T12:37:56Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 160.492
+  },
+  {
+   "created": "2026-12-03T12:35:14Z",
+   "started": "2026-12-03T12:35:19Z",
+   "finished": "2026-12-03T12:38:00Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 161.511
+  },
+  {
+   "created": "2026-12-03T12:35:18Z",
+   "started": "2026-12-03T12:35:23Z",
+   "finished": "2026-12-03T13:10:08Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 2084.913
+  },
+  {
+   "created": "2026-12-03T12:35:22Z",
+   "started": "2026-12-03T12:35:32Z",
+   "finished": "2026-12-03T13:09:27Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 2034.791
+  },
+  {
+   "created": "2026-12-03T12:35:26Z",
+   "started": "2026-12-03T12:50:32Z",
+   "finished": "2026-12-03T13:26:35Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 2163.035
+  },
+  {
+   "created": "2026-12-03T12:35:30Z",
+   "started": "2026-12-03T12:51:43Z",
+   "finished": "2026-12-03T13:26:35Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 2091.873
+  },
+  {
+   "created": "2026-12-03T12:35:34Z",
+   "started": "2026-12-03T13:02:30Z",
+   "finished": "2026-12-03T13:15:52Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 801.239
+  },
+  {
+   "created": "2026-12-03T12:35:38Z",
+   "started": "2026-12-03T12:38:04Z",
+   "finished": "2026-12-03T12:51:22Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 798.268
+  },
+  {
+   "created": "2026-12-03T12:35:42Z",
+   "started": "2026-12-03T12:38:00Z",
+   "finished": "2026-12-03T12:51:39Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 819.323
+  },
+  {
+   "created": "2026-12-03T12:35:45Z",
+   "started": "2026-12-03T12:36:59Z",
+   "finished": "2026-12-03T12:50:19Z",
+   "flavor": "l4x1",
+   "outcome": "COMPLETED",
+   "experiment": "followups",
+   "seconds": 800.233
   }
  ]
 }

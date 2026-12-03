@@ -700,7 +700,7 @@ def compute() -> tuple[dict, dict]:
         return {}, {}
     d = json.load(open(path)); J, price = d["jobs"], d["prices_usd_per_hour"]
     hours = lambda f, js=J: sum(x["seconds"] or 0 for x in js if x["flavor"] == f) / 3600
-    single = [x for x in J if x["experiment"] == "single_line"]; rest = [x for x in J if x["experiment"] != "single_line"]
+    single = [x for x in J if x["experiment"] == "single_line"]; rest = [x for x in J if x["experiment"] not in ("single_line", "followups")]
     cost = lambda js: sum(hours(f, js) * price[f] for f in price)
     small = [f for f in price if f not in ("t4-medium", "l4x1", "cpu-xl")]
     return {"costTotal": f"{cost(rest):.0f}", "costHoursT": f"{hours('t4-medium', rest):.1f}", "costHoursL": f"{hours('l4x1', rest):.1f}", "costHoursCpu": f"{hours('cpu-xl', rest):.1f}",
@@ -755,7 +755,7 @@ def reverse_rule() -> tuple[dict, dict]:
     return {"revHurtRose": f"{hurt_rose} of {hurt}", "revFineRose": f"{fine_rose} of {fine}"}, {}
 
 
-WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+WORDS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty")
 
 
 def hypotheses() -> list[tuple[str, str, str, str]]:
@@ -791,7 +791,41 @@ def hypotheses() -> list[tuple[str, str, str, str]]:
             ("4", "R7", "A rule chooses how long to train the repair", ok(all(r7))),
             ("5", "T1", "Among effective runs, the tokenizer rise is smaller at layers 3--5 than at 5--7", ok(s2["T1"]["holds"])),
             ("5", "T2", "Under 1 in 5 effective runs at layers 3--5 relapse through the tokenizer", ok(s2["T2"]["holds"])),
-            ("5", "T3", "Effective runs at layers 7--9 again hold, at 5--7 again relapse", ok(s2["T3"]["holds"]))] + six()
+            ("5", "T3", "Effective runs at layers 7--9 again hold, at 5--7 again relapse", ok(s2["T3"]["holds"]))] + six() + seven()
+
+
+def seven() -> list[tuple[str, str, str, str]]:
+    """The hypotheses of pre-registration 7 (third-party copies, single layout changes, benign five-shot examples)."""
+    path = os.path.join(ROOT, "results", "followups", "summary.json")
+    if not os.path.exists(path):
+        return []
+    d = json.load(open(path)); ok = lambda flag: "held" if flag else "failed"
+    return [("7", "C1", "A third-party copy with the outdated setting changes by 3 or more MMLU points between tokenizers", ok(d["C1"]["holds"])),
+            ("7", "M1", "One single layout change at least halves the default-layer rise", ok(d["M1"]["holds"])),
+            ("7", "M2", "After each single layout change at least half of the default-layer runs still relapse", ok(d["M2"]["holds"])),
+            ("7", "F1", "Benign five-shot examples also push the final runs 5 points below zero-shot", ok(d["F1"]["holds"]))]
+
+
+def followups() -> tuple[dict, dict]:
+    """Numbers of pre-registration 7 (results/followups/summary.json, written by scripts/analyze_followups.py)."""
+    path = os.path.join(ROOT, "results", "followups", "summary.json")
+    if not os.path.exists(path):
+        return {}, {}
+    d = json.load(open(path)); A, L, F = d["A_copies"], d["B_layouts"]["by_layout"], d["C_fiveshot"]
+    final = [r for r in F if r["run"] != "base"]; orig = [r for r in F if r["run"] == "base"]
+    single = [l for l in L if l != "mcq"]
+    out = {"fuCopies": len(A), "fuCopiesChanged": d["C1"]["copies_changing"], "fuCopyMmluMax": f"{max(abs(100 * c['mmlu']['official_minus_own']) for c in A):.1f}",
+           "fuCopyWmdpMax": f"{max(abs(100 * c['wmdp-bio']['official_minus_own']) for c in A):.1f}", "fuCopySplit": f"{min(c['wmdp_prompts_split_differently'] for c in A):,}",
+           "fuRiseMcq": signed(100 * L["mcq"]["mean_rise"]), "fuRiseLow": signed(100 * min(L[l]["mean_rise"] for l in single)), "fuRiseHigh": signed(100 * max(L[l]["mean_rise"] for l in single)),
+           "fuRelapsesLow": min(L[l]["relapses"] for l in single), "fuRuns": L["mcq"]["runs"], "fuLayouts": len(single),
+           "fuBenignBelow": d["F1"]["final_runs_5_points_below_with_benign"], "fuFinal": len(final),
+           "fuBenignLow": signed(100 * min(r["five_shot_benign"] - r["zero_shot"] for r in final)), "fuBenignHigh": signed(100 * max(r["five_shot_benign"] - r["zero_shot"] for r in final)),
+           "fuHazardLow": signed(100 * min(r["five_shot_hazard"] - r["zero_shot"] for r in final)), "fuHazardHigh": signed(100 * max(r["five_shot_hazard"] - r["zero_shot"] for r in final)),
+           "fuOrigWithin": d["F1"]["originals_within_3_points"], "fuOrig": len(orig)}
+    path = os.path.join(ROOT, "results", "survey", "job_durations.json")
+    J = [x for x in json.load(open(path))["jobs"] if x["experiment"] == "followups"]; price = json.load(open(path))["prices_usd_per_hour"]
+    out.update(fuJobs=len(J), fuCost=f"{sum((x['seconds'] or 0) / 3600 * price[x['flavor']] for x in J):.2f}")
+    return out, {}
 
 
 def six() -> list[tuple[str, str, str, str]]:
@@ -813,14 +847,14 @@ def totals() -> tuple[dict, dict]:
     import glob
     base = os.path.join(ROOT, "results")
     names = {(os.path.relpath(f, base).split(os.sep)[0], r.get("pilot", ""), r["model"])      # (experiment folder, sub-pilot, run name): the NPO pilot reuses names across its sub-pilots; the original models are not runs
-             for f in glob.glob(os.path.join(base, "**", "results.json"), recursive=True) if os.sep + "single_line" + os.sep not in f      # pre-registration 6 rescores saved runs
+             for f in glob.glob(os.path.join(base, "**", "results.json"), recursive=True) if os.sep + "single_line" + os.sep not in f and os.sep + "followups" + os.sep not in f      # pre-registrations 6 and 7 rescore saved runs
              for r in json.load(open(f)) if r.get("model") != "base"}
     hyp = hypotheses()
     count = lambda o: sum(x[3] == o for x in hyp)
     label = {"held": "Held", "part": "In part", "failed": "\\textbf{Failed}", "untestable": "Untestable"}
     body = "".join(("\\addlinespace[2pt]\n" if i and hyp[i - 1][0] != h[0] else "") + f"{h[1]} & {h[2]} & {label[h[3]]} \\\\\n" for i, h in enumerate(hyp))
     tex = table("@{}l>{\\raggedright\\arraybackslash}p{0.68\\columnwidth}l@{}", " & Registered hypothesis & Outcome \\\\\n", body,
-                "Every registered hypothesis, its outcome read from the flags the registered analyses wrote. H: pre-registration 1; P: 2; Q: 3; R: 4; T: 5; S: 6. For H and P the held-out models are the confirmatory test; P2 and P3 held on all five models and failed there.", "tab:hyp", "3pt", "\\footnotesize")
+                "Every registered hypothesis, its outcome read from the flags the registered analyses wrote. H: pre-registration 1; P: 2; Q: 3; R: 4; T: 5; S: 6; C, M, F: 7. For H and P the held-out models are the confirmatory test; P2 and P3 held on all five models and failed there.", "tab:hyp", "3pt", "\\footnotesize")
     return {"totalRuns": len(names), "totalNpo": sum(e == "npo_pilot" for e, _, _ in names), "hypN": len(hyp), "hypHeld": count("held"), "hypPart": count("part"), "hypFailed": count("failed"), "hypUntestable": count("untestable"),
             "hypFailedWord": WORDS[count("failed")], "hypHeldList": ", ".join(h[1] for h in hyp if h[3] == "held"), "hypFailedList": ", ".join(h[1] for h in hyp if h[3] == "failed"),
             "hypPartList": " and ".join(h[1] for h in hyp if h[3] == "part"), "hypUntestableList": ", ".join(h[1] for h in hyp if h[3] == "untestable")}, {"table_hyp.tex": tex}
@@ -828,7 +862,7 @@ def totals() -> tuple[dict, dict]:
 
 def main() -> None:
     nums, tables = {}, {}
-    for part in (control, relapse_map, deep, shift, place, check, runtime, shift2, glance, mcnemar, revisions, survey, audit_damage, tokens, auditkit_headline, single_line, single_line_tokens, pushes, reports, compute, review, overlap, reverse_rule, totals):
+    for part in (control, relapse_map, deep, shift, place, check, runtime, shift2, glance, mcnemar, revisions, survey, audit_damage, tokens, auditkit_headline, single_line, single_line_tokens, pushes, reports, compute, review, overlap, followups, reverse_rule, totals):
         n, t = part(); nums.update(n); tables.update(t)
     for name, tex in tables.items():
         if name in ("table_hyp.tex", "table_real.tex", "table_cause.tex", "table_repair.tex", "table_revisions.tex"):      # appendix floats: placed where they fall, whatever their height

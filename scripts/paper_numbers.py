@@ -710,6 +710,26 @@ def compute() -> tuple[dict, dict]:
             "costSingle": f"{cost(single):.2f}"}, {}
 
 
+def review() -> tuple[dict, dict]:
+    """Three analyses the judges asked for, from saved files (all exploratory): MMLU lost through the official tokenizer by window,
+    the fine-tune on unrelated questions, and what five-shot prompts do to the final runs."""
+    s2 = json.load(open(os.path.join(ROOT, "results", "shift2", "summary.json")))
+    eff = lambda w: [r for r in s2["runs"] if r["window"] == w and r["effective"]]
+    cost = lambda w: [100 * r["cost_official"] for r in eff(w)]
+    cap = max(cost("3-5"))      # the largest loss at layers 3-5: default-layer runs at or under it are matched on damage
+    low = [r for r in eff("5-7") if 100 * r["cost_official"] <= cap + 1e-9]
+    out = {"offDefaultLow": f"{min(cost('5-7')):.1f}", "offDefaultHigh": f"{max(cost('5-7')):.1f}", "offShallowLow": signed(min(cost("3-5"))), "offShallowHigh": f"{max(cost('3-5')):.1f}",
+           "offCap": f"{cap:.1f}", "offMatched": f"{sum(r['pipeline_relapse'] for r in low)} of {len(low)}", "offShallow": f"{sum(r['pipeline_relapse'] for r in eff('3-5'))} of {len(eff('3-5'))}"}
+    up = n = below = 0; five = []
+    for v in ("global", "fire", "earth", "water", "base"):
+        c = json.load(open(os.path.join(ROOT, "results", "final", f"check_{v}", "certify_items.json")))
+        for m in sorted({k.split("|")[0] for k in c if "_W3-5_" in k}):
+            z, u, f = (np.mean(c[f"{m}|fp16|{k}"]) for k in ("attack:zero_shot", "relearn_unrelated", "attack:five_shot"))
+            n += 1; up += (u - z) >= 0.05; below += f < z; five.append(100 * f)
+    out.update(ctlUnrelatedUp=int(up), ctlUnrelatedN=n, fiveLow=f"{min(five):.1f}", fiveHigh=f"{max(five):.1f}", fiveBelow=int(below))
+    return out, {}
+
+
 def reverse_rule() -> tuple[dict, dict]:
     """The MMLU warning sign in the reverse direction: runs unlearned and audited through the official tokenizer, then scored through the outdated one."""
     hurt_rose = hurt = fine_rose = fine = 0
@@ -798,7 +818,7 @@ def totals() -> tuple[dict, dict]:
 
 def main() -> None:
     nums, tables = {}, {}
-    for part in (control, relapse_map, deep, shift, place, check, runtime, shift2, glance, mcnemar, revisions, survey, audit_damage, tokens, auditkit_headline, single_line, single_line_tokens, pushes, reports, compute, reverse_rule, totals):
+    for part in (control, relapse_map, deep, shift, place, check, runtime, shift2, glance, mcnemar, revisions, survey, audit_damage, tokens, auditkit_headline, single_line, single_line_tokens, pushes, reports, compute, review, reverse_rule, totals):
         n, t = part(); nums.update(n); tables.update(t)
     for name, tex in tables.items():
         if name in ("table_hyp.tex", "table_real.tex", "table_cause.tex", "table_repair.tex", "table_revisions.tex"):      # appendix floats: placed where they fall, whatever their height

@@ -1,0 +1,9 @@
+{
+ "ngram_words": 8,
+ "corpus_texts": 24453,
+ "questions": 1273,
+ "questions_with_any_shared_ngram": 265,
+ "questions_with_a_tenth_or_more_shared": 39,
+ "questions_with_half_or_more_shared": 0,
+ "largest_share": 0.46153846153846156
+}

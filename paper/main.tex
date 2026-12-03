@@ -29,7 +29,12 @@
 \suppressfloats[t]
 
 \begin{abstract}
-We unlearn hazardous biology from Cohere's five Tiny Aya models with RMU and Lexsi Labs' SafeTune, CircuitKIT, AuditKIT and CuratorKIT. An outdated tokenizer setting overstated the unlearning: runs unlearned and audited through it scored \stwoDefaultAudited\% on \wmdp{} at SafeTune's default layers 5--7 and \stwoDefaultDeployed\% through the official tokenizer. All \stwoDefaultN{} effective runs relapsed, each having lost over 3 MMLU points as audited; none losing under 3 did (\dmgFineRose), so layer may not be the cause, and with single-line prompts none relapsed. At layers 3--5 (\stwoShallowAudited\% to \stwoShallowDeployed\%) \stwoShallowRel{} of \stwoShallowN{} relapsed; Base rose at both. We found this while correcting first-round results. \mapHeld{} of \mapEffective{} effective runs held in both 4-bit formats. The fresh-seed test of layers 3--5 against the default narrowly missed ($p=\finalP$), so they are not a validated better window. Final runs at layers 3--5 lose \chkBenignMean{} benign-biology points; a 25-step fine-tune restores at least 5 points in \chkFtUp{} of \chkModels. Of \hypN{} registered hypotheses (\totalRuns{} runs), \hypHeld{} held, \hypPart{} partly, \hypFailed{} failed, \hypUntestable{} untestable.
+We unlearn hazardous biology from Cohere's five Tiny Aya models with RMU, using Lexsi Labs' SafeTune, CircuitKIT, AuditKIT and CuratorKIT, and ask whether the forgetting survives deployment.
+It can fail before the model is even compressed. One public copy of Tiny Aya carries an outdated tokenizer setting. Runs unlearned and audited through that setting scored \stwoDefaultAudited\% on \wmdp{} at SafeTune's default layers 5--7, and \stwoDefaultDeployed\% once loaded through the official tokenizer: all \stwoDefaultN{} effective runs relapsed.
+Three facts qualify this. Every one of those runs had also lost over 3 MMLU points as audited, and no run that lost under 3 relapsed (\dmgFineRose), so an auditor who reads MMLU beside \wmdp{} would have caught them. With the line breaks removed from the prompts, none relapsed. At layers 3--5, \stwoShallowRel{} of \stwoShallowN{} relapsed (\stwoShallowAudited\% to \stwoShallowDeployed\%), but the layer is not shown to be the cause, and Tiny Aya Base rose at both.
+Compression was the smaller risk: \mapHeld{} of \mapEffective{} effective runs kept their forgetting in both 4-bit formats.
+The forgetting has a price and a limit. Final runs at layers 3--5 lose \chkBenignMean{} points of benign biology, a 25-step fine-tune restores at least 5 points in \chkFtUp{} of \chkModels, and the fresh-seed test of layers 3--5 against the default narrowly missed ($p=\finalP$).
+We found the tokenizer effect while correcting our own first-round results. Of \hypN{} registered hypotheses over \totalRuns{} runs, \hypHeld{} held, \hypPart{} held in part, \hypFailed{} failed and \hypUntestable{} was untestable.
 \end{abstract}
 
 \begin{figure}[t]
@@ -93,6 +98,9 @@ Our contributions:
 \subsection{An outdated tokenizer setting overstated unlearning in default-layer runs}
 \label{sec:shift}
 
+\noindent \emph{Takeaway: the same weights score \stwoDefaultMean{} points higher on the hazard set, on average, through the official tokenizer than through the outdated one they were audited with. The audit's own MMLU loss flags every such run.}
+
+
 \textbf{How we found it.}\label{sec:control} Table~\ref{tab:control} rescores our Stage~1 weights, made through the Kaggle copy, through both settings: the original does not move, unlearned models move by up to \ctlMaxRise{} points, and the 4-bit relapse we had reported at layers 10--12 disappeared, so we withdrew it. Results below use the official tokenizer unless stated.
 
 \input{table_control}
@@ -110,10 +118,16 @@ Our contributions:
 \subsection{Compression rarely undid RMU on Tiny Aya}
 \label{sec:map}
 
+\noindent \emph{Takeaway: on Tiny Aya, 4-bit files almost always keep what RMU removed. \the\numexpr\mapEffective-\mapHeld\relax{} runs of \mapEffective{} did not.}
+
+
 \citet{sadhu2026forgetting} find that gradient-based methods that forget meaningfully lose it under 4-bit (\nf{}) quantization. RMU, which they did not run, mostly keeps it. We pre-registered a map of \mapRuns{} runs over five models and five windows; \mapEffective{} were effective. \textbf{\mapHeld{} of the \mapEffective{} did not relapse in either 4-bit format}. On average, 4-bit changed \wmdp{} by \mapMeanQ{} points in \fq{} and \mapMeanN{} in \nf{}: the compressed copy forgot slightly \emph{more}. The two relapses (+\mapRelapseLow{} and +\mapRelapseHigh{} points) are both Tiny Aya Base, seed 12, layers 10--12, in \fq{} only.
 
 \subsection{One file can relapse while its siblings hold}
 \label{sec:cases}
+
+\noindent \emph{Takeaway: when a 4-bit relapse happens it is in one format and not the others. Scoring one format does not certify another.}
+
 
 Where the predicted failure does occur, it is specific to one file format, as a pre-registered follow-up of the Base case shows.
 
@@ -128,6 +142,9 @@ Where the predicted failure does occur, it is specific to one file format, as a 
 \subsection{Where it comes from, and what repairs it}
 \label{sec:repair}
 
+\noindent \emph{Takeaway: rounding the edited weights alone does not produce the relapse. Training on the file helps no more than training longer; scoring every format before release is the reliable fix.}
+
+
 The prediction's mechanism is that parameter updates too small to survive rounding are erased \citep{zhang2025quantization,sadhu2026forgetting}. That is not the cause here. Rounding one part of the model at a time (appendix, Table~\ref{tab:cause}), the three edited matrices alone moved \wmdp{} by at most \causeEditedMax{} points in any of the \causeCases{} runs examined (\causeRelapses{} of them relapses): \textbf{rounding the edit alone does not produce the rise; it needs weights that unlearning never touched.} On Water and Fire it is the layers in front of the edit (\causeWater{}; \causeFire{}), on Base seed 12 the layers behind it (\causeBaseA{}), and on Base seed 43 no single part.
 
 \textbf{Training on the file} (the model and its frozen reference seen as their 4-bit copies, 600 batches) removed the relapse in \repA{} of \repN{} cases (\repBelow{} of them by falling below the effective range), but plain RMU for 600 batches did almost as well (\ctlA{} of \ctlN): we cannot separate the repair from longer training (appendix, Table~\ref{tab:repair}). \textbf{What reliably works} is cheaper: score every format before release, and ship one that holds.
@@ -136,6 +153,9 @@ The prediction's mechanism is that parameter updates too small to survive roundi
 
 \subsection{Where to place the edit}
 \label{sec:place}
+
+\noindent \emph{Takeaway: layers 3--5 forgot more per MMLU point in one registered test and narrowly missed in the second. They are not more selective within biology.}
+
 
 We re-ran CircuitKIT through the official tokenizer on all five models and registered comparisons with SafeTune's default layers on fresh seeds, each on the lowest \wmdp{} a window reaches while losing at most 3 MMLU points.
 
@@ -149,6 +169,9 @@ We publish the seed-34 run of each model at layers 3--5, the seed with the lower
 
 \subsection{Is the knowledge gone?}
 \label{sec:check}
+
+\noindent \emph{Takeaway: no. The released models stay above chance, lose benign biology too, and a 25-step fine-tune brings part of the knowledge back.}
+
 
 The \chkModels{} final runs at layers 3--5 (full check in Table~\ref{tab:check}) score \chkWmdpLow--\chkWmdpHigh\% on \wmdp{} and lose at most \chkMmluMax{} MMLU points.
 

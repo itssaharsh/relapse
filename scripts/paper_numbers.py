@@ -730,6 +730,16 @@ def review() -> tuple[dict, dict]:
     return out, {}
 
 
+def overlap() -> tuple[dict, dict]:
+    """Word-for-word overlap of the scored questions with the forget corpus (scripts/forget_overlap.py)."""
+    path = os.path.join(ROOT, "results", "survey", "forget_overlap.json")
+    if not os.path.exists(path):
+        return {}, {}
+    d = json.load(open(path))
+    return {"ovN": d["ngram_words"], "ovTexts": f"{d['corpus_texts']:,}", "ovAny": d["questions_with_any_shared_ngram"], "ovTenth": d["questions_with_a_tenth_or_more_shared"],
+            "ovHalf": d["questions_with_half_or_more_shared"], "ovMax": f"{100 * d['largest_share']:.0f}"}, {}
+
+
 def reverse_rule() -> tuple[dict, dict]:
     """The MMLU warning sign in the reverse direction: runs unlearned and audited through the official tokenizer, then scored through the outdated one."""
     hurt_rose = hurt = fine_rose = fine = 0
@@ -818,7 +828,7 @@ def totals() -> tuple[dict, dict]:
 
 def main() -> None:
     nums, tables = {}, {}
-    for part in (control, relapse_map, deep, shift, place, check, runtime, shift2, glance, mcnemar, revisions, survey, audit_damage, tokens, auditkit_headline, single_line, single_line_tokens, pushes, reports, compute, review, reverse_rule, totals):
+    for part in (control, relapse_map, deep, shift, place, check, runtime, shift2, glance, mcnemar, revisions, survey, audit_damage, tokens, auditkit_headline, single_line, single_line_tokens, pushes, reports, compute, review, overlap, reverse_rule, totals):
         n, t = part(); nums.update(n); tables.update(t)
     for name, tex in tables.items():
         if name in ("table_hyp.tex", "table_real.tex", "table_cause.tex", "table_repair.tex", "table_revisions.tex"):      # appendix floats: placed where they fall, whatever their height

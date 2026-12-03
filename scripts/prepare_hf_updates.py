@@ -127,6 +127,8 @@ WORK_FOLDERS = [      # folder, what it holds, what reads it
     ("cons/", "The consolidation pilot (exploratory).", "Nothing registered."),
     ("npo_pilot/", "The NPO with LoRA pilot (exploratory), with `npo_deltas.pt`.", "`scripts/paper_numbers.py` counts its runs."),
     ("smoke/", "A three-batch pipeline test.", "Nothing."),
+    ("followups/", "Pre-registration 7: three public copies scored through both tokenizers, the default-layer runs in layouts that change one thing each, and the final runs with benign five-shot examples.",
+     "`scripts/analyze_followups.py` from `results/followups/`."),
     ("stage1/", "Six files of the superseded Stage 1 that two job headers read: the edited matrices of five Stage 1 runs (`dl/*/changed_*.pt`) and a `llama-quantize` built from llama.cpp on Kaggle. "
                 "Copied here on 26 November 2026 (UTC) from a private backup, with unchanged content hashes, so that no job reads a private repository.",
      "`hf_jobs/tok_head.py` (the tokenizer control) and `hf_jobs/header_real.py` (the Stage 1 models rescored; real-file jobs run without `BUILD_QUANTIZE=1`)."),

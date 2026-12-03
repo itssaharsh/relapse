@@ -12,7 +12,7 @@ This is the dataset the Stage 2 jobs of the paper wrote into as they ran: the ed
 
 ## What is in it
 
-651 files: 91.3 GB of edited matrices in 58 `.pt` files and 539 MB of other files (JSON, and one binary in `stage1/`).
+680 files: 91.3 GB of edited matrices in 58 `.pt` files and 541 MB of other files (JSON, and one binary in `stage1/`).
 
 | Folder | What it holds | Read by | Files | Matrices | Other files |
 |---|---|---|---|---|---|
@@ -29,6 +29,7 @@ This is the dataset the Stage 2 jobs of the paper wrote into as they ran: the ed
 | `cons/` | The consolidation pilot (exploratory). | Nothing registered. | 2 | 0.0 GB | 0.1 MB |
 | `npo_pilot/` | The NPO with LoRA pilot (exploratory), with `npo_deltas.pt`. | `scripts/paper_numbers.py` counts its runs. | 15 | 2.1 GB | 0.5 MB |
 | `smoke/` | A three-batch pipeline test. | Nothing. | 2 | 0.0 GB | 0.0 MB |
+| `followups/` | Pre-registration 7: three public copies scored through both tokenizers, the default-layer runs in layouts that change one thing each, and the final runs with benign five-shot examples. | `scripts/analyze_followups.py` from `results/followups/`. | 29 | 0.0 GB | 1.6 MB |
 | `stage1/` | Six files of the superseded Stage 1 that two job headers read: the edited matrices of five Stage 1 runs (`dl/*/changed_*.pt`) and a `llama-quantize` built from llama.cpp on Kaggle. Copied here on 26 November 2026 (UTC) from a private backup, with unchanged content hashes, so that no job reads a private repository. | `hf_jobs/tok_head.py` (the tokenizer control) and `hf_jobs/header_real.py` (the Stage 1 models rescored; real-file jobs run without `BUILD_QUANTIZE=1`). | 6 | 4.1 GB | 8.2 MB |
 
 A `.pt` file is a PyTorch dictionary: run name to that run's edited `mlp.down_proj` matrices, by parameter name, which the jobs write into Cohere's original model before scoring. Run names give the model, the window, the learning rate, the tokenizer setting where it applies, and the seed, for example `global_W3-5_lr3e-05_outdated_s51`. The jobs are in [`hf_jobs/`](https://github.com/itssaharsh/relapse/tree/main/hf_jobs) and [`kaggle/`](https://github.com/itssaharsh/relapse/tree/main/kaggle); each pre-registration names the settings of its jobs, and `results/survey/jobs.json` in the code repository gives the start time and commit of every job.
